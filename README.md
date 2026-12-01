@@ -1,4 +1,4 @@
-# DDR2020
+# DDR_2020
 
 **Objective:** To build a simple Differential Drive Robot (DDR) using inexpensive components and involving a lot of hands-on experiments and implementing configuration parameter files for multiple robots using same software.
 
