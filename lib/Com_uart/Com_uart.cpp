@@ -2,6 +2,11 @@
 
 Com_uart::Com_uart()
 {
+	crc8_param.polynomial    = 0x07;
+	crc8_param.initial_value = 0x00;
+	crc8_param.refIn         = false;
+	crc8_param.refOut        = false;
+	crc8_param.xoROut        = 0x00;
 }
 
 void Com_uart::init(HardwareSerial &serial, unsigned long baud, float timeout_rx_s, float main_loop_freq, float com_uart_tx_freq, uint8_t ddr_id)
@@ -37,7 +42,7 @@ void Com_uart::com_rx(uint8_t &drive_mode, float &cmd_1, float &cmd_2)
 			if(
 				(rx_buff[0] == 0x21) &&
 				(rx_buff[11] == 0x23) &&
-				(rx_buff[10] == crc8((const uint8_t*)&rx_buff + 1, 9, crc8_param.polynomial, crc8_param.initial_value, crc8_param.refIn, crc8_param.refOut, crc8_param.xoROut))
+				(rx_buff[10] == calc_crc8((const uint8_t*)&rx_buff + 1, 9, crc8_param.polynomial, crc8_param.initial_value, crc8_param.refIn, crc8_param.refOut, crc8_param.xoROut))
 			)
 			{
 				memcpy(&rx_pkt, rx_buff, 12);
@@ -73,7 +78,7 @@ void Com_uart::com_tx(const uint8_t drive_mode, const float x, const float y, co
 		tx_pkt.w = (float)w;
 		tx_pkt.w_R = (float)w_R;
 		tx_pkt.w_L = (float)w_L;
-		tx_pkt.crc = crc8((const uint8_t*)&tx_pkt + 1, 34, crc8_param.polynomial, crc8_param.initial_value, crc8_param.refIn, crc8_param.refOut, crc8_param.xoROut);
+		tx_pkt.crc = calc_crc8((const uint8_t*)&tx_pkt + 1, 34, crc8_param.polynomial, crc8_param.initial_value, crc8_param.refIn, crc8_param.refOut, crc8_param.xoROut);
 		memcpy(tx_buff, &tx_pkt, 37);
 		_serial->write(tx_buff, 37);
 	}
@@ -86,7 +91,7 @@ void Com_uart::com_tx(const uint8_t drive_mode, const float x, const float y, co
 	}
 }
 
-uint8_t Com_uart::crc8(const uint8_t *data, size_t length, uint8_t polynomial, uint8_t initial, bool ref_in, bool ref_out, uint8_t xor_out)
+uint8_t Com_uart::calc_crc8(const uint8_t *data, size_t length, uint8_t polynomial, uint8_t initial, bool ref_in, bool ref_out, uint8_t xor_out)
 {
 	uint8_t crc = initial;
 
