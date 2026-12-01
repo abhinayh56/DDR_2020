@@ -37,10 +37,10 @@ Diff_drive_unicycle<float> ddr_uni;
 float actualPositionX_C = 0;	    // x coordinate of the robot
 float actualPositionY_C = 0;	    // y coordinate of the robot
 float actualAngle_C = 0;	        // orientation of the robot
-float actualLinearVelocity_C = 0;  // linear velocity of the robot
-float actualAngularVelocity_C = 0; // angular velocity of the robot
-float actualSpeedWheel_2 = 0;      // angular velocity of right wheel
-float actualSpeedWheel_1 = 0;      // angular velocity of left wheel
+float actualLinearVelocity_C = 0;   // linear velocity of the robot
+float actualAngularVelocity_C = 0;  // angular velocity of the robot
+float actualSpeedWheel_2 = 0;       // angular velocity of right wheel
+float actualSpeedWheel_1 = 0;       // angular velocity of left wheel
 
 // setpoint variables
 float targetLinearVelocity_C = 0;      // robot linear velocity setpoint
