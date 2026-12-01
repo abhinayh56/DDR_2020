@@ -1,3 +1,5 @@
 .pio
 .vscode
 py_interface/__pycache__
+py_interface/.venv
+py_interface/.vscode
