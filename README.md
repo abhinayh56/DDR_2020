@@ -25,7 +25,7 @@ List of components used are
 2. Connect Arduino MEGA to the PC using usb cable.
 3. Upload the firmware
 
-## Instructions for robot control interface
+## Instructions for robot control interface without ROS
 ### Robot control using keyboard
 1. Install python 3.12 in the pc
 2. Open *py_interface* folder in Visual studio code
@@ -60,5 +60,9 @@ pip install -r requirements.txt
 ### Robot control using joystick
 TODO
 
-### Robot control using ROS1
+## Instructions for robot control interface using ROS
+### Robot control using keyboard
+TODO
+
+### Robot control using joystick
 TODO
