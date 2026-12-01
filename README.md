@@ -19,3 +19,46 @@ List of components used are
 13. Perforated PCB
 14. Nose pliers etc.
 15. LiIon Battery 3S
+
+## Instructions for firmware
+1. Use Visual Studio Code with PlatformIO extension
+2. Connect Arduino MEGA to the PC using usb cable.
+3. Upload the firmware
+
+## Instructions for robot control interface
+### Robot control using keyboard
+1. Install python 3.12 in the pc
+2. Open *py_interface* folder in Visual studio code
+3. Create python virtual environment
+```sh
+python 3.12 -m venv venv
+```
+
+4. Activate the virtual environment
+For Windows pc use the following command
+```sh
+venv/Scripts/activate
+```
+
+For Linux based pc use the following command
+```sh
+source .venv\Scripts\activate
+```
+
+5. Install requirements in the virtual environment
+```sh
+pip install -r requirements.txt
+```
+
+6. Run the python script *main.py*
+7. The robot is controlled by following four keyboard arrow buttons
+    1. Up arrow key: Forward
+    2. Down arrow key: Reverse
+    3. Left arrow key: Turn left
+    4. Tight arrow key: Turn right
+
+### Robot control using joystick
+TODO
+
+### Robot control using ROS1
+TODO
