@@ -31,21 +31,62 @@ ser.timeout = 1.0
 ser.close()
 time.sleep(1)
 
+def calc_crc8(data: bytes, polynomial: int = 0x07, initial: int = 0x00, ref_in: bool = False, ref_out: bool = False, xor_out: int = 0x00) -> int:
+    crc = initial & 0xFF
+    for byte in data:
+
+        # Reflect input byte if required
+        if ref_in:
+            reversed_byte = 0
+
+            for _ in range(8):
+                reversed_byte = (reversed_byte << 1) | (byte & 0x01)
+                byte >>= 1
+
+            byte = reversed_byte
+
+        crc ^= byte
+
+        # CRC calculation
+        for _ in range(8):
+            if crc & 0x80:
+                crc = ((crc << 1) ^ polynomial) & 0xFF
+            else:
+                crc = (crc << 1) & 0xFF
+
+    # Reflect output if required
+    if ref_out:
+        reversed_crc = 0
+
+        for _ in range(8):
+            reversed_crc = (reversed_crc << 1) | (crc & 0x01)
+            crc >>= 1
+
+        crc = reversed_crc
+
+    return (crc ^ xor_out) & 0xFF
+
 def decode_rx_pkt(rx_pkt_):
-    start, id, t_millis, drive_mode, x, y, th, v, w, end = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-    start      = rx_pkt_[0]
-    id         = rx_pkt_[1]
-    t_millis   = tc.byte_4_2_UDINT(rx_pkt_[2:6])
-    drive_mode = rx_pkt_[6]
-    x          = tc.byte_4_2_FLOAT(rx_pkt_[7:11])
-    y          = tc.byte_4_2_FLOAT(rx_pkt_[11:15])
-    th         = tc.byte_4_2_FLOAT(rx_pkt_[15:19])
-    v          = tc.byte_4_2_FLOAT(rx_pkt_[19:23])
-    w          = tc.byte_4_2_FLOAT(rx_pkt_[23:27])
-    w_R        = tc.byte_4_2_FLOAT(rx_pkt_[27:31])
-    w_L        = tc.byte_4_2_FLOAT(rx_pkt_[31:35])
-    end        = rx_pkt_[27]
-    return start, id, t_millis/1000.0, drive_mode, x, y, th, v, w, w_L, w_R, end
+    start, id, t_millis, drive_mode, x, y, th, v, w, w_L, w_R, end = 0, 0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+    crc = calc_crc8(rx_pkt_[1:35], polynomial=0x07, initial=0x00, ref_in=False, ref_out=False, xor_out=0x00)
+
+    if((rx_pkt_[0] == 0x21) and (rx_pkt_[36] == 0x23) and (rx_pkt_[35] == crc)):
+        start      = rx_pkt_[0]
+        id         = rx_pkt_[1]
+        t_millis   = tc.byte_4_2_UDINT(rx_pkt_[2:6]) / 1000.0
+        drive_mode = rx_pkt_[6]
+        x          = tc.byte_4_2_FLOAT(rx_pkt_[7:11])
+        y          = tc.byte_4_2_FLOAT(rx_pkt_[11:15])
+        th         = tc.byte_4_2_FLOAT(rx_pkt_[15:19])
+        v          = tc.byte_4_2_FLOAT(rx_pkt_[19:23])
+        w          = tc.byte_4_2_FLOAT(rx_pkt_[23:27])
+        w_R        = tc.byte_4_2_FLOAT(rx_pkt_[27:31])
+        w_L        = tc.byte_4_2_FLOAT(rx_pkt_[31:35])
+        end        = rx_pkt_[36]
+        return start, id, t_millis, drive_mode, x, y, th, v, w, w_L, w_R, end
+    else:
+        return start, id, t_millis, drive_mode, x, y, th, v, w, w_L, w_R, end
 
 ser.open()
 
@@ -74,7 +115,9 @@ def send_command(drive_mode_, cmd_1_, cmd_2_):
     cmd_2_2 = cmd_2[2]
     cmd_2_3 = cmd_2[3]
 
-    tx_pkt = [0x21, drive_mode_, cmd_1_0, cmd_1_1, cmd_1_2, cmd_1_3, cmd_2_0, cmd_2_1, cmd_2_2, cmd_2_3, 0x23]
+    crc8 = calc_crc8([drive_mode_, cmd_1_0, cmd_1_1, cmd_1_2, cmd_1_3, cmd_2_0, cmd_2_1, cmd_2_2, cmd_2_3], polynomial=0x07, initial=0x00, ref_in=False, ref_out=False, xor_out=0x00)
+
+    tx_pkt = [0x21, drive_mode_, cmd_1_0, cmd_1_1, cmd_1_2, cmd_1_3, cmd_2_0, cmd_2_1, cmd_2_2, cmd_2_3, crc8, 0x23]
 
     tx_pkt = bytearray(tx_pkt)
 
@@ -103,7 +146,7 @@ def receive_command():
             rx_pkt.append(data_byte)
             # Detect packet end
             if data_byte == 0x23:
-                if len(rx_pkt) == 36:
+                if len(rx_pkt) == 37:
                     try:
                         start, id, t, drive_mode, x, y, th, v, w, w_L, w_R, end = decode_rx_pkt(rx_pkt)
                         print("<--- Rx : ", id, ", ", drive_mode, ", ", v, ", ", w, ", ", t)
@@ -115,7 +158,7 @@ def receive_command():
                 rx_pkt = bytearray()
 
             # Prevent buffer overflow
-            elif len(rx_pkt) > 36:
+            elif len(rx_pkt) > 37:
                 rx_pkt = bytearray()
 
 t0 = time.time()

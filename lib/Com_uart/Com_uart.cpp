@@ -28,15 +28,19 @@ void Com_uart::com_rx(uint8_t &drive_mode, float &cmd_1, float &cmd_2)
 		rx_buff[rx_buff_index] = data;
 		rx_buff_index++;
 
-		if (rx_buff_index > 10)
+		if (rx_buff_index > 11)
 		{
-			rx_buff_index = 10;
+			rx_buff_index = 11;
 		}
 		if (data == 0x23)
 		{
-			if (rx_buff[0] == 0x21)
+			if(
+				(rx_buff[0] == 0x21) &&
+				(rx_buff[11] == 0x23) &&
+				(rx_buff[10] == crc8((const uint8_t*)&rx_buff + 1, 9, crc8_param.polynomial, crc8_param.initial_value, crc8_param.refIn, crc8_param.refOut, crc8_param.xoROut))
+			)
 			{
-				memcpy(&rx_pkt, rx_buff, 11);
+				memcpy(&rx_pkt, rx_buff, 12);
 				last_t_rx_us = micros();
 			}
 		}
@@ -69,8 +73,9 @@ void Com_uart::com_tx(const uint8_t drive_mode, const float x, const float y, co
 		tx_pkt.w = (float)w;
 		tx_pkt.w_R = (float)w_R;
 		tx_pkt.w_L = (float)w_L;
-		memcpy(tx_buff, &tx_pkt, 36);
-		_serial->write(tx_buff, 36);
+		tx_pkt.crc = crc8((const uint8_t*)&tx_pkt + 1, 34, crc8_param.polynomial, crc8_param.initial_value, crc8_param.refIn, crc8_param.refOut, crc8_param.xoROut);
+		memcpy(tx_buff, &tx_pkt, 37);
+		_serial->write(tx_buff, 37);
 	}
 
 	com_uart_tx_counter++;
@@ -79,4 +84,55 @@ void Com_uart::com_tx(const uint8_t drive_mode, const float x, const float y, co
 	{
 		com_uart_tx_counter = 1;
 	}
+}
+
+uint8_t Com_uart::crc8(const uint8_t *data, size_t length, uint8_t polynomial, uint8_t initial, bool ref_in, bool ref_out, uint8_t xor_out)
+{
+	uint8_t crc = initial;
+
+	for (size_t i = 0; i < length; ++i)
+	{
+		uint8_t byte = data[i];
+
+		// Reflect input byte if required
+		if (ref_in)
+		{
+			uint8_t reversed = 0;
+
+			for (int j = 0; j < 8; ++j)
+			{
+				reversed = (reversed << 1) | (byte & 0x01);
+				byte >>= 1;
+			}
+
+			byte = reversed;
+		}
+
+		crc ^= byte;
+
+		// CRC calculation
+		for (int j = 0; j < 8; ++j)
+		{
+			if (crc & 0x80)
+				crc = (crc << 1) ^ polynomial;
+			else
+				crc <<= 1;
+		}
+	}
+
+	// Reflect output if required
+	if (ref_out)
+	{
+		uint8_t reversed = 0;
+
+		for (int j = 0; j < 8; ++j)
+		{
+			reversed = (reversed << 1) | (crc & 0x01);
+			crc >>= 1;
+		}
+
+		crc = reversed;
+	}
+
+	return crc ^ xor_out;
 }
