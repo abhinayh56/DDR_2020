@@ -21,6 +21,8 @@ print("    2. DDR_2020 Type 2")
 ddr_id = int(input("Enter the number (1 or 2) corresponding to the DDR type: "))
 
 if(not ((ddr_id == 1) or (ddr_id == 2))):
+    print("Invalid DDR type selected. Exiting the program.")
+    print("===\n")
     exit(0)
 
 print("\n===")
