@@ -15,6 +15,7 @@ enum Drive_mode
 struct Rx_packet
 {
 	uint8_t start = 0x21;
+	uint8_t id = 0x00;
 	uint8_t drive_mode = 0x00;
 	float cmd_1 = 0x00;
 	float cmd_2 = 0x00;

@@ -2,7 +2,7 @@
 # .venv\Scripts\activate
 # pip install -r requirements.txt
 
-print('GCS DDR2020')
+print('GCS DDR_2020')
 
 import time
 import pygame
@@ -12,7 +12,18 @@ import serial.tools.list_ports
 
 port = ""
 
+ddr_id = 0
+
 print("===")
+print("Select the DDR to control:")
+print("    1. DDR_2020 Type 1")
+print("    2. DDR_2020 Type 2")
+ddr_id = int(input("Enter the number (1 or 2) corresponding to the DDR type: "))
+
+if(not ((ddr_id == 1) or (ddr_id == 2))):
+    exit(0)
+
+print("\n===")
 print("Available serial ports:")
 port_list = []
 for i, port in enumerate(serial.tools.list_ports.comports()):
@@ -100,7 +111,7 @@ running = True
 def limit(n, min_val, max_val):
     return max(min_val, min(n, max_val))
 
-def send_command(drive_mode_, cmd_1_, cmd_2_):
+def send_command(ddr_id_, drive_mode_, cmd_1_, cmd_2_):
 
     cmd_1 = tc.REAL_2_byte_4(cmd_1_)
     cmd_2 = tc.REAL_2_byte_4(cmd_2_)
@@ -115,17 +126,17 @@ def send_command(drive_mode_, cmd_1_, cmd_2_):
     cmd_2_2 = cmd_2[2]
     cmd_2_3 = cmd_2[3]
 
-    crc8 = calc_crc8([drive_mode_, cmd_1_0, cmd_1_1, cmd_1_2, cmd_1_3, cmd_2_0, cmd_2_1, cmd_2_2, cmd_2_3], polynomial=0x07, initial=0x00, ref_in=False, ref_out=False, xor_out=0x00)
+    crc8 = calc_crc8([ddr_id_, drive_mode_, cmd_1_0, cmd_1_1, cmd_1_2, cmd_1_3, cmd_2_0, cmd_2_1, cmd_2_2, cmd_2_3], polynomial=0x07, initial=0x00, ref_in=False, ref_out=False, xor_out=0x00)
 
-    tx_pkt = [0x21, drive_mode_, cmd_1_0, cmd_1_1, cmd_1_2, cmd_1_3, cmd_2_0, cmd_2_1, cmd_2_2, cmd_2_3, crc8, 0x23]
+    tx_pkt = [0x21, ddr_id_, drive_mode_, cmd_1_0, cmd_1_1, cmd_1_2, cmd_1_3, cmd_2_0, cmd_2_1, cmd_2_2, cmd_2_3, crc8, 0x23]
 
     tx_pkt = bytearray(tx_pkt)
 
     try:
         ser.write(tx_pkt)
-        print('---> Tx : ', "2", ", ", drive_mode_, ", ", cmd_1_, ', ', cmd_2_)
+        print('---> Tx : ', ddr_id_, ", ", drive_mode_, ", ", cmd_1_, ', ', cmd_2_)
     except:
-        print('---> Tx : ', 'XX_1, XX_2, XX_3')
+        print('---> Tx : ', 'XX_1, XX_2, XX_3, XX_4', "TX Error!")
 
 rx_pkt = []
 
@@ -193,11 +204,18 @@ while running:
         print("RIGHT")
         w = w - dw
 
-    v_max = 0.185
-    w_max = 1.85
-
-    # v_max = 0.296
-    # w_max = 2.96
+    v_max = 0
+    w_max = 0
+    
+    if(ddr_id == 1):
+        v_max = 0.185
+        w_max = 1.85
+    elif(ddr_id == 2):
+        v_max = 0.296
+        w_max = 2.96
+    else:
+        v_max = 0
+        w_max = 0
 
     v = limit(v, -v_max, v_max)
     w = limit(w, -w_max, w_max)
@@ -207,11 +225,11 @@ while running:
         running = False
 
     if(not running):
-        send_command(0, 0.0, 0.0)
+        send_command(ddr_id, 0, 0.0, 0.0)
         time.sleep(0.25)
         break
 
-    send_command(1, v, w)
+    send_command(ddr_id, 1, v, w)
     receive_command()
 
     pygame.time.Clock().tick(25)
