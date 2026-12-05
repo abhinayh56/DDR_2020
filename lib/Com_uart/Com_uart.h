@@ -67,7 +67,7 @@ private:
 	struct Rx_packet rx_pkt;
 	struct Tx_packet tx_pkt;
 
-	uint8_t rx_buff[12];
+	uint8_t rx_buff[13];
 	uint8_t tx_buff[37];
 
 	unsigned long com_uart_tx_counter = 1;

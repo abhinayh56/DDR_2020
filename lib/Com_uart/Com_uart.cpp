@@ -33,16 +33,17 @@ void Com_uart::com_rx(uint8_t &drive_mode, float &cmd_1, float &cmd_2)
 		rx_buff[rx_buff_index] = data;
 		rx_buff_index++;
 
-		if (rx_buff_index > 11)
+		if (rx_buff_index > 12)
 		{
-			rx_buff_index = 11;
+			rx_buff_index = 12;
 		}
+
 		if (data == 0x23)
 		{
 			if(
 				(rx_buff[0] == 0x21) &&
-				(rx_buff[11] == 0x23) &&
-				(rx_buff[10] == calc_crc8((const uint8_t*)&rx_buff + 1, 10, crc8_param.polynomial, crc8_param.initial_value, crc8_param.refIn, crc8_param.refOut, crc8_param.xoROut)) &&
+				(rx_buff[12] == 0x23) &&
+				(rx_buff[11] == calc_crc8((const uint8_t*)&rx_buff + 1, 10, crc8_param.polynomial, crc8_param.initial_value, crc8_param.refIn, crc8_param.refOut, crc8_param.xoROut)) &&
 				(rx_buff[1] == tx_pkt.id)
 			)
 			{
