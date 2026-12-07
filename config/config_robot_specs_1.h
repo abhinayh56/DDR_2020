@@ -6,6 +6,7 @@
 #define WHEEL_R        0.0425
 #define WHEEL_L        0.198 // 0.2
 
+#define W_LR_MAX       (250.0 * DEG_TO_RAD) // max wheel speed
 #define V_C_MAX        0.185 // @ 250 deg / sec wheel speed
 #define W_C_MAX        1.850 // @ 250 deg / sec wheel speed
 #define V_BAT_MAX      12.0

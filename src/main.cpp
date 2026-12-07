@@ -142,6 +142,9 @@ void loop()
 		break;
 	}
 
+	targetSpeedWheel_1 = saturate<float>(targetSpeedWheel_1, -W_LR_MAX, W_LR_MAX);
+    targetSpeedWheel_2 = saturate<float>(targetSpeedWheel_2, -W_LR_MAX, W_LR_MAX);
+	
 	// 3. ====================== Run motor speed controller ======================
 	targetVoltageMotor_1 = controllerMotor_1.update(targetSpeedWheel_1, actualSpeedWheel_1_Filt, 0);
 	targetVoltageMotor_2 = controllerMotor_2.update(targetSpeedWheel_2, actualSpeedWheel_2_Filt, 0);
