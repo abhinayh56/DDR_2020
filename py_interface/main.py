@@ -5,6 +5,7 @@
 print('GCS DDR_2020')
 
 import time
+import math
 import pygame
 import serial
 import type_conversion as tc
@@ -22,6 +23,17 @@ ddr_id = int(input("Enter the number (1 or 2) corresponding to the DDR type: "))
 
 if(not ((ddr_id == 1) or (ddr_id == 2))):
     print("Invalid DDR type selected. Exiting the program.")
+    print("===\n")
+    exit(0)
+
+print("\n===")
+print("Select drive mode:")
+print("    1. Unicycle")
+print("    2. Differential drive")
+drive_mode_input = int(input("Enter the number (1 or 2) corresponding to the DDR type: "))
+
+if(not ((drive_mode_input == 1) or (drive_mode_input == 2))):
+    print("Invalid drive mode selected. Exiting the program.")
     print("===\n")
     exit(0)
 
@@ -176,7 +188,38 @@ def receive_command():
 
 t0 = time.time()
 
+v_max    = 0.0
+w_max    = 0.0
+dv       = 0.0
+dw       = 0.0
+W_LR_max = 0.0
+dW_LR    = 0.0
+
+if(ddr_id == 1):
+    v_max    = 0.185
+    w_max    = 1.85
+    dv       = 0.01
+    dw       = 0.1
+    W_LR_max = 250.0 * math.pi / 180.0
+    dW_LR    = 0.1
+elif(ddr_id == 2):
+    v_max    = 0.296
+    w_max    = 2.96
+    dv       = 0.01
+    dw       = 0.1
+    W_LR_max = 400.0 * math.pi / 180.0
+    dW_LR    = 0.1
+else:
+    v_max    = 0.0
+    w_max    = 0.0
+    dv       = 0.0
+    dw       = 0.0
+    W_LR_max = 0.0
+    dW_LR    = 0.0
+
 v, w = 0.0, 0.0
+wL, wR = 0.0, 0.0
+cmd_1, cmd_2 = 0.0, 0.0
 
 while running:
     # Process pygame events
@@ -187,51 +230,69 @@ while running:
     # Get current keyboard state
     keys = pygame.key.get_pressed()
 
-    dv = 0.01
-    dw = 0.1
-
-    if keys[pygame.K_UP]:
-        print("UP")
-        v = v + dv
-
-    if keys[pygame.K_DOWN]:
-        print("DOWN")
-        v = v - dv
-
-    if keys[pygame.K_LEFT]:
-        print("LEFT")
-        w = w + dw
-
-    if keys[pygame.K_RIGHT]:
-        print("RIGHT")
-        w = w - dw
-
-    v_max = 0
-    w_max = 0
+    if(drive_mode_input == 1):
+        if (keys[pygame.K_UP] or keys[pygame.K_w]):
+            print("UP")
+            v = v + dv
     
-    if(ddr_id == 1):
-        v_max = 0.185
-        w_max = 1.85
-    elif(ddr_id == 2):
-        v_max = 0.296
-        w_max = 2.96
-    else:
-        v_max = 0
-        w_max = 0
+        if (keys[pygame.K_DOWN] or keys[pygame.K_s]):
+            print("DOWN")
+            v = v - dv
+    
+        if (keys[pygame.K_LEFT] or keys[pygame.K_a]):
+            print("LEFT")
+            w = w + dw
+    
+        if (keys[pygame.K_RIGHT] or keys[pygame.K_d]):
+            print("RIGHT")
+            w = w - dw
+    
+        v = limit(v, -v_max, v_max)
+        w = limit(w, -w_max, w_max)
 
-    v = limit(v, -v_max, v_max)
-    w = limit(w, -w_max, w_max)
+        wL, wR = 0.0, 0.0
+
+        cmd_1, cmd_2 = v, w
+
+    elif(drive_mode_input == 2):
+        if keys[pygame.K_q]:
+            print("UP")
+            wL = wL + dW_LR
+    
+        if keys[pygame.K_a]:
+            print("DOWN")
+            wL = wL - dW_LR
+    
+        if keys[pygame.K_w]:
+            print("LEFT")
+            wR = wR + dW_LR
+    
+        if keys[pygame.K_s]:
+            print("RIGHT")
+            wR = wR - dW_LR
+    
+        wL = limit(wL, -W_LR_max, W_LR_max)
+        wR = limit(wR, -W_LR_max, W_LR_max)
+
+        v, w = 0.0, 0.0
+
+        cmd_1, cmd_2 = wL, wR
+
+    else:
+        v, w         = 0.0, 0.0
+        wL, wR       = 0.0, 0.0
+        cmd_1, cmd_2 = 0.0, 0.0
 
     # ESC to quit
     if keys[pygame.K_ESCAPE]:
         running = False
 
     if(not running):
-        send_command(ddr_id, 0, 0.0, 0.0)
+        send_command(ddr_id, 0, cmd_1, cmd_2)
         time.sleep(0.25)
         break
 
-    send_command(ddr_id, 1, v, w)
+    send_command(ddr_id, drive_mode_input, cmd_1, cmd_2)
     receive_command()
 
     pygame.time.Clock().tick(25)
