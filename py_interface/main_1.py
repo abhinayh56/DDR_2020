@@ -1,4 +1,4 @@
-# py -3.12 -m venv .venv
+# py -3.13 -m venv .venv
 # .venv\Scripts\activate
 # pip install -r requirements.txt
 
@@ -221,82 +221,98 @@ v, w = 0.0, 0.0
 wL, wR = 0.0, 0.0
 cmd_1, cmd_2 = 0.0, 0.0
 
-while running:
-    # Process pygame events
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
+
+
+
+
+try:
+    while running:
+        receive_command()
+
+        # Process pygame events
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+
+        # Get current keyboard state
+        keys = pygame.key.get_pressed()
+
+        if(drive_mode_input == 1):
+            if (keys[pygame.K_UP] or keys[pygame.K_w]):
+                print("UP")
+                v = v + dv
+        
+            if (keys[pygame.K_DOWN] or keys[pygame.K_s]):
+                print("DOWN")
+                v = v - dv
+        
+            if (keys[pygame.K_LEFT] or keys[pygame.K_a]):
+                print("LEFT")
+                w = w + dw
+        
+            if (keys[pygame.K_RIGHT] or keys[pygame.K_d]):
+                print("RIGHT")
+                w = w - dw
+        
+            v = limit(v, -v_max, v_max)
+            w = limit(w, -w_max, w_max)
+
+            wL, wR = 0.0, 0.0
+
+            cmd_1, cmd_2 = v, w
+
+        elif(drive_mode_input == 2):
+            if keys[pygame.K_q]:
+                print("UP")
+                wL = wL + dW_LR
+        
+            if keys[pygame.K_a]:
+                print("DOWN")
+                wL = wL - dW_LR
+        
+            if keys[pygame.K_w]:
+                print("LEFT")
+                wR = wR + dW_LR
+        
+            if keys[pygame.K_s]:
+                print("RIGHT")
+                wR = wR - dW_LR
+        
+            wL = limit(wL, -W_LR_max, W_LR_max)
+            wR = limit(wR, -W_LR_max, W_LR_max)
+
+            v, w = 0.0, 0.0
+
+            cmd_1, cmd_2 = wL, wR
+
+        else:
+            v, w         = 0.0, 0.0
+            wL, wR       = 0.0, 0.0
+            cmd_1, cmd_2 = 0.0, 0.0
+
+        # ESC to quit
+        if keys[pygame.K_ESCAPE]:
             running = False
 
-    # Get current keyboard state
-    keys = pygame.key.get_pressed()
+        if(not running):
+            send_command(ddr_id, 0, cmd_1, cmd_2)
+            time.sleep(0.25)
+            break
 
-    if(drive_mode_input == 1):
-        if (keys[pygame.K_UP] or keys[pygame.K_w]):
-            print("UP")
-            v = v + dv
-    
-        if (keys[pygame.K_DOWN] or keys[pygame.K_s]):
-            print("DOWN")
-            v = v - dv
-    
-        if (keys[pygame.K_LEFT] or keys[pygame.K_a]):
-            print("LEFT")
-            w = w + dw
-    
-        if (keys[pygame.K_RIGHT] or keys[pygame.K_d]):
-            print("RIGHT")
-            w = w - dw
-    
-        v = limit(v, -v_max, v_max)
-        w = limit(w, -w_max, w_max)
+        send_command(ddr_id, drive_mode_input, cmd_1, cmd_2)
 
-        wL, wR = 0.0, 0.0
+        pygame.time.Clock().tick(25)
+        time.sleep(0.001)
 
-        cmd_1, cmd_2 = v, w
+except KeyboardInterrupt:
+    print("\nKeyboard interrupt received.")
 
-    elif(drive_mode_input == 2):
-        if keys[pygame.K_q]:
-            print("UP")
-            wL = wL + dW_LR
-    
-        if keys[pygame.K_a]:
-            print("DOWN")
-            wL = wL - dW_LR
-    
-        if keys[pygame.K_w]:
-            print("LEFT")
-            wR = wR + dW_LR
-    
-        if keys[pygame.K_s]:
-            print("RIGHT")
-            wR = wR - dW_LR
-    
-        wL = limit(wL, -W_LR_max, W_LR_max)
-        wR = limit(wR, -W_LR_max, W_LR_max)
+finally:
+    send_command(ddr_id, drive_mode_input, 0.0, 0.0)
 
-        v, w = 0.0, 0.0
+    time.sleep(0.1)
 
-        cmd_1, cmd_2 = wL, wR
+    ser.close()
+    pygame.quit()
 
-    else:
-        v, w         = 0.0, 0.0
-        wL, wR       = 0.0, 0.0
-        cmd_1, cmd_2 = 0.0, 0.0
-
-    # ESC to quit
-    if keys[pygame.K_ESCAPE]:
-        running = False
-
-    if(not running):
-        send_command(ddr_id, 0, cmd_1, cmd_2)
-        time.sleep(0.25)
-        break
-
-    send_command(ddr_id, drive_mode_input, cmd_1, cmd_2)
-    receive_command()
-
-    pygame.time.Clock().tick(25)
-    time.sleep(0.001)
-
-pygame.quit()
-ser.close()
+    print("Serial port closed.")
