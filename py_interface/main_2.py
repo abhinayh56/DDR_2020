@@ -294,10 +294,13 @@ try:
             wL, wR = 0.0, 0.0
             cmd_1, cmd_2 = 0.0, 0.0
 
-        if(communication_status and is_down('esc', 'up', 'down', 'left', 'right', 'w', 's', 'a', 'd', 'q')):
+        if((drive_mode_input ==1) and (abs(cmd_1) < 0.02) and (abs(cmd_2) < 0.2)):
+            cmd_1, cmd_2 =  0.0, 0.0
+
+        if(communication_status): # and is_down('esc', 'up', 'down', 'left', 'right', 'w', 's', 'a', 'd', 'q')):
             send_command(ddr_id, drive_mode_input, cmd_1, cmd_2)
 
-        time.sleep(1.0 / 25.0)
+        time.sleep(1.0 / 100.0)
 
 except KeyboardInterrupt:
     print("\nKeyboard interrupt received.")
