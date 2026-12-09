@@ -59,8 +59,8 @@ float cmd_2 = 0.0;					    // command 2 received
 
 void setup()
 {
-	comUart.init(Serial2, COM_UART_0_BAUDRATE, TIMEOUT_RX_S, MAIN_LOOP_FREQ, COM_UART_TX_FREQ, DDR_ID);
-	
+	comUart.init(SERIAL_UART_I, COM_UART_0_BAUDRATE, TIMEOUT_RX_S, MAIN_LOOP_FREQ, COM_UART_TX_FREQ, DDR_ID);
+
 	timer.init(MAIN_LOOP_FREQ);
 
 	motorDriver.config(V_BAT_MAX, PWM_MAX);
