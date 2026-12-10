@@ -43,11 +43,11 @@ void Quadrature_enc<T>::isrFunction()
         // interrupt due to A
         if (a != b)
         {
-            m_count++;
+            m_count_temp++;
         }
         else
         {
-            m_count--;
+            m_count_temp--;
         }
     }
     else
@@ -55,11 +55,11 @@ void Quadrature_enc<T>::isrFunction()
         // interrupt due to B
         if (a == b)
         {
-            m_count++;
+            m_count_temp++;
         }
         else
         {
-            m_count--;
+            m_count_temp--;
         }
     }
 
@@ -71,10 +71,10 @@ template <typename T>
 void Quadrature_enc<T>::update()
 {
     noInterrupts();
-    m_count_temp = m_count;
+    m_count = m_count_temp;
     interrupts();
 
-    m_angle = static_cast<T>(m_count_temp) / static_cast<T>(m_cprOutput) * 2.0 * M_PI;
+    m_angle = static_cast<T>(m_count) / static_cast<T>(m_cprOutput) * 2.0 * M_PI;
     m_time = micros();
 
     uint64_t dt = m_time - m_timePrev;
@@ -90,7 +90,7 @@ void Quadrature_enc<T>::update()
 template <typename T>
 int64_t Quadrature_enc<T>::getCount()
 {
-    return m_count_temp * ((m_reverse == true) ? -1 : 1);
+    return m_count * ((m_reverse == true) ? -1 : 1);
 }
 
 template <typename T>

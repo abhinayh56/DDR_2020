@@ -31,13 +31,13 @@ private:
     bool m_reverse;
     void (*m_isrHandler)(void);
 
-    volatile int64_t m_count = 0;
+    volatile int64_t m_count_temp = 0;
     volatile int a = false;
     volatile int a_prev = false;
     volatile int b = false;
     volatile int b_prev = false;
 
-    int64_t m_count_temp = 0;
+    int64_t m_count = 0;
 
     T m_angle = 0;
     T m_anglePrev = 0;
