@@ -38,7 +38,6 @@ private:
     volatile int b_prev = false;
 
     int64_t m_count = 0;
-
     T m_angle = 0;
     T m_anglePrev = 0;
     T m_angularSpeed = 0;
