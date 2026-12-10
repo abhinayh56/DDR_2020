@@ -73,6 +73,7 @@ void Quadrature_enc<T>::update()
     noInterrupts();
     m_count = m_count_temp;
     interrupts();
+    m_count = m_count * (m_reverse ? -1 : 1);
 
     m_angle = static_cast<T>(m_count) / static_cast<T>(m_cprOutput) * 2.0 * M_PI;
     m_time = micros();
@@ -90,17 +91,17 @@ void Quadrature_enc<T>::update()
 template <typename T>
 int64_t Quadrature_enc<T>::getCount()
 {
-    return m_count * ((m_reverse == true) ? -1 : 1);
+    return m_count;
 }
 
 template <typename T>
 T Quadrature_enc<T>::getAngle()
 {
-    return m_angle * ((m_reverse == true) ? -1 : 1);
+    return m_angle;
 }
 
 template <typename T>
 T Quadrature_enc<T>::getAngularSpeed()
 {
-    return m_angularSpeed * ((m_reverse == true) ? -1 : 1);
+    return m_angularSpeed;
 }
